@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s · NEXUS AI",
   },
   description:
-    "The deterministic mocked NEXUS AI core product experience.",
+    "Your Nexus workspace for daily plans, places and schedules.",
 };
 
 export default async function AppLayout({

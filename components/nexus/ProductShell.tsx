@@ -117,8 +117,11 @@ export function ProductShell({
   ]
     .filter(Boolean)
     .join(" ");
+  const liveToday = auth.mode === "phase6-live" && pathname === "/app/today";
   const shellState =
-    pathname === "/app/collaboration"
+    liveToday
+      ? { label: "Your day", detail: "Personal profile and places" }
+      : pathname === "/app/collaboration"
       ? { label: auth.mode === "mock" ? "Demonstration" : "Selected sources", detail: "Each note write needs approval" }
       : pathname === "/app/mail"
       ? { label: auth.mode === "mock" ? "Demonstration" : "Mail review", detail: "Read-only, source-linked evidence" }
@@ -319,13 +322,13 @@ export function ProductShell({
         <header className="app-context-bar">
           <div className="mobile-brand">
             <BrandLockup />
-            <small className="sample-day-label">{pathname === "/app/mail" ? "Mail" : pathname === "/app/calendar" ? "Calendar" : pathname === "/app/notifications" ? "Briefs" : pathname === "/app/context" ? "Forecasts" : "Sample day"}</small>
+            <small className="sample-day-label">{liveToday ? "Today" : pathname === "/app/mail" ? "Mail" : pathname === "/app/calendar" ? "Calendar" : pathname === "/app/notifications" ? "Briefs" : pathname === "/app/context" ? "Forecasts" : "Sample day"}</small>
           </div>
           <div className="context-location">
             <span className="context-pulse" aria-hidden="true" />
             <span>
-              <b>{pathname === "/app/mail" ? "Mail review" : pathname === "/app/calendar" ? "Your schedule" : pathname === "/app/notifications" ? "Notifications" : pathname === "/app/context" ? "Commute planner" : "Sample day · Saturday, 25 July"}</b>
-              <small>{pathname === "/app/mail" ? auth.mode === "mock" ? "Fictional messages · this screen only" : "Bounded Inbox evidence · read-only" : pathname === "/app/calendar" ? auth.mode === "mock" ? "Sample events · this screen only" : "Read-only sources · manual events" : pathname === "/app/notifications" ? auth.mode === "mock" ? "Demonstration · no sends" : "Schedules and delivery history" : pathname === "/app/context" ? "Public forecasts · your inputs" : "Bengaluru · IST"}</small>
+              <b>{liveToday ? "Today" : pathname === "/app/mail" ? "Mail review" : pathname === "/app/calendar" ? "Your schedule" : pathname === "/app/notifications" ? "Notifications" : pathname === "/app/context" ? "Commute planner" : "Sample day · Saturday, 25 July"}</b>
+              <small>{liveToday ? "College commute" : pathname === "/app/mail" ? auth.mode === "mock" ? "Fictional messages · this screen only" : "Bounded Inbox evidence · read-only" : pathname === "/app/calendar" ? auth.mode === "mock" ? "Sample events · this screen only" : "Read-only sources · manual events" : pathname === "/app/notifications" ? auth.mode === "mock" ? "Demonstration · no sends" : "Schedules and delivery history" : pathname === "/app/context" ? "Public forecasts · your inputs" : "Bengaluru · IST"}</small>
             </span>
           </div>
           <div className="context-actions">
