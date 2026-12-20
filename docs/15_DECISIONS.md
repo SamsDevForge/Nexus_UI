@@ -471,3 +471,12 @@ No real note or Teams message is written during development. Source text is
 untrusted, not model/tool authority. Notes are editable templates with excerpts
 and citations, not claimed AI synthesis. Writes require a preview and explicit
 approval; uncertain provider writes are never automatically retried.
+
+### Live Today and college setup
+
+The onboarding design calls for a timetable, but the deployed form only stored
+address text and Today always used a sample identity and journey. Live Today
+now uses the saved profile, an optional usual college start in local time and
+confirmed Home and Campus coordinates. Distance means straight-line distance.
+Place search is explicit because it sends a query to Open-Meteo. A usual
+start is a preference and creates no calendar events or notifications.

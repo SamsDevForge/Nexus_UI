@@ -35,6 +35,7 @@ class ProfileInput(ApiModel):
     display_name: str = Field(min_length=1, max_length=120)
     timezone: str = Field(min_length=1, max_length=64)
     locale: str = Field(default="en-IN", min_length=2, max_length=16)
+    college_start: str | None = Field(default=None, pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
 
     @field_validator("display_name", "locale")
     @classmethod

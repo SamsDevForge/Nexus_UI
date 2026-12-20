@@ -326,17 +326,16 @@ async def put_profile(
     user: UserDependency,
 ) -> dict[str, Any]:
     profile = await session.get(Profile, user.id)
-    changed = ["display_name", "timezone", "locale"]
+    fields = payload.model_dump()
+    if "college_start" not in payload.model_fields_set:
+        fields.pop("college_start")
+    changed = list(fields)
     if profile is None:
-        profile = Profile(user_id=user.id, **payload.model_dump())
+        profile = Profile(user_id=user.id, **fields)
         session.add(profile)
     else:
-        changed = [
-            field
-            for field, value in payload.model_dump().items()
-            if getattr(profile, field) != value
-        ]
-        for field, value in payload.model_dump().items():
+        changed = [field for field, value in fields.items() if getattr(profile, field) != value]
+        for field, value in fields.items():
             setattr(profile, field, value)
     user.display_name = payload.display_name
     await record_audit(

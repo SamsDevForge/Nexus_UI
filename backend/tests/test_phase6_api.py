@@ -281,6 +281,25 @@ async def test_profiles_are_derived_from_authenticated_user(
 
 
 @pytest.mark.asyncio
+async def test_college_start_survives_profile_edits(client_factory: Callable[[], Any]) -> None:
+    async with client_factory() as client:
+        body = onboarding_payload(name="Sam")
+        body["profile"]["collegeStart"] = "08:45"
+        path = "/api/v1/profile"
+        result = await client.post("/api/v1/onboarding/complete", headers=auth(), json=body)
+        assert result.json()["data"]["profile"]["collegeStart"] == "08:45"
+        profile = dict(body["profile"])
+        profile.pop("collegeStart")
+        saved = await client.put(path, headers=auth(), json=profile)
+        assert saved.json()["data"]["collegeStart"] == "08:45"
+        invalid = await client.put(path, headers=auth(), json={**profile, "collegeStart": "24:01"})
+        assert invalid.status_code == 422
+        await client.put(path, headers=auth(), json={**profile, "collegeStart": "09:10"})
+        loaded = await client.get(path, headers=auth())
+        assert loaded.json()["data"]["collegeStart"] == "09:10"
+
+
+@pytest.mark.asyncio
 async def test_quick_capture_note_persists_without_logging_content(
     client_factory: Callable[[], Any],
 ) -> None:

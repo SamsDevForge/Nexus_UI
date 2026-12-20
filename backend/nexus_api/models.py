@@ -85,6 +85,7 @@ class Profile(TimestampMixin, Base):
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     timezone: Mapped[str] = mapped_column(String(64), nullable=False)
     locale: Mapped[str] = mapped_column(String(16), default="en-IN", nullable=False)
+    college_start: Mapped[str | None] = mapped_column(String(5))
 
     user: Mapped[User] = relationship(back_populates="profile")
 
