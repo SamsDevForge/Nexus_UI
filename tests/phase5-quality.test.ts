@@ -6,7 +6,8 @@ import test from "node:test";
 const lockedCubeHashes = new Map([
   [
     "app/NexusExperience.tsx",
-    "d5d2f8109e3c9d18532608027cd1b2a5588a53369fcbb687fca80cb9cf4d1ddd",
+    // Includes main's "Good morning, User." greeting from 52e6db0.
+    "117dc0f67f3ab8273e3447d625c3982cad74b4ff126be445d5fd7f306724a86f",
   ],
   [
     "app/LandingExperienceClient.tsx",
