@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import type { OnboardingPayload } from "@/lib/api/contracts";
 import { useNexusAuth } from "@/lib/auth/AuthProvider";
+import { coordinates, type Point } from "@/lib/domain/campus";
+import { CampusPoint } from "./CampusPoint";
 
 const steps = ["Why", "Profile", "Places", "Preferences", "Review"] as const;
 const timezoneOptions = [
@@ -14,6 +16,7 @@ const timezoneOptions = [
 ] as const;
 
 interface PlaceDraft {
+  point?: Point | null;
   label: "Home" | "Campus" | "Work";
   address: string;
 }
@@ -95,8 +98,8 @@ export function OnboardingExperience() {
           address: place.address.trim(),
           role: place.label.toLowerCase() as "home" | "campus" | "work",
           travelMode: payload.preferences.personalization.preferredTravelMode,
-          latitude: null,
-          longitude: null,
+          latitude: place.point?.latitude ?? null,
+          longitude: place.point?.longitude ?? null,
           isDefaultOrigin: index === 0,
         })),
     }),
@@ -199,7 +202,7 @@ export function OnboardingExperience() {
               <input
                 autoComplete="name"
                 value={payload.profile.displayName}
-                placeholder={auth.firebaseUser?.displayName ?? "Aadi"}
+                placeholder={auth.firebaseUser?.displayName ?? "Your name"}
                 onChange={(event) =>
                   setPayload((current) => ({
                     ...current,
@@ -245,9 +248,10 @@ export function OnboardingExperience() {
 
         {step === 2 ? (
           <div className="onboarding-places">
-            <p>Type a place or address manually. NEXUS does not geocode it in Phase 6.</p>
+            <p>Confirm Home and Campus pins to see the straight-line distance on Today. You can also finish this later.</p>
             {places.map((place, index) => (
-              <label key={place.label}>
+              <div key={place.label}>
+              <label>
                 <span>{place.label} <small>Optional</small></span>
                 <input
                   value={place.address}
@@ -262,19 +266,33 @@ export function OnboardingExperience() {
                     setPlaces((current) =>
                       current.map((item, itemIndex) =>
                         itemIndex === index
-                          ? { ...item, address: event.target.value }
+                          ? { ...item, address: event.target.value, point: coordinates(event.target.value) }
                           : item,
                       ),
                     )
                   }
                 />
               </label>
+              {place.label !== "Work" && place.address.trim() && (
+                <CampusPoint key={place.address} label={place.label} point={place.point ?? null}
+                  onSelect={async point => setPlaces(current => current.map((item, i) =>
+                    i === index ? { ...item, point } : item))} />
+              )}
+              </div>
             ))}
           </div>
         ) : null}
 
         {step === 3 ? (
           <div className="onboarding-form onboarding-preferences">
+            <label>
+              <span>What time does college start? <small>Optional · {payload.profile.timezone}</small></span>
+              <input type="time" value={payload.profile.collegeStart ?? ""}
+                onChange={event => setPayload(current => ({
+                  ...current,
+                  profile: { ...current.profile, collegeStart: event.target.value || null },
+                }))} />
+            </label>
             <label>
               <span>Preferred travel mode</span>
               <select
@@ -375,6 +393,7 @@ export function OnboardingExperience() {
               <div><dt>Profile</dt><dd>{resolvedPayload.profile.displayName || "Name required"} · {resolvedPayload.profile.timezone}</dd></div>
               <div><dt>Places</dt><dd>{resolvedPayload.places.length ? resolvedPayload.places.map((place) => place.label).join(", ") : "None yet"}</dd></div>
               <div><dt>Travel</dt><dd>{resolvedPayload.preferences.personalization.preferredTravelMode}</dd></div>
+              <div><dt>College starts</dt><dd>{resolvedPayload.profile.collegeStart || "Set later on Today"}</dd></div>
               <div><dt>Quiet hours</dt><dd>{resolvedPayload.preferences.notifications.quietHours.startsAt}–{resolvedPayload.preferences.notifications.quietHours.endsAt}</dd></div>
               <div><dt>Authority</dt><dd>Suggestion and preparation only</dd></div>
             </dl>

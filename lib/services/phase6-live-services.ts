@@ -106,7 +106,11 @@ async function syncPlaces(
   );
   await Promise.all(
     places.map((place, index) => {
+      const saved = current.find((item) => item.id === place.id);
+      const keepPoint = saved && saved.address === place.address;
       const body = JSON.stringify({
+        latitude: keepPoint ? saved.latitude : null,
+        longitude: keepPoint ? saved.longitude : null,
         label: place.label,
         address: place.address,
         role: ["home", "campus", "work"].includes(place.label.toLowerCase())

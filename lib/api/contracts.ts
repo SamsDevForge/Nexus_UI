@@ -11,6 +11,7 @@ export interface NexusUser {
 }
 
 export interface Phase6Profile {
+  collegeStart?: string | null;
   displayName: string;
   timezone: string;
   locale: string;

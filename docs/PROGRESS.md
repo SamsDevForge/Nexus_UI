@@ -1,5 +1,9 @@
 # NEXUS AI Progress
 
+Live Today reads the authenticated profile and saved places. Onboarding and Today
+support an optional local college start, explicit town lookup, precise coordinates
+and straight-line distance. Existing users can finish setup directly on Today.
+
 ## Current phase
 
 Phases 0 through 5 retain their recorded acceptance. The Phase 6 foundation
